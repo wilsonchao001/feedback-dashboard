@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2026 年南屏別院宮廟接待人員｜意見回饋儀表板</title>
+  <style>
+    :root {
+      --primary: #0F4C5C;
+      --primary-dark: #0A3440;
+      --accent: #D97706;
+      --accent-soft: #FEF3C7;
+      --danger: #DC2626;
+      --danger-soft: #FEF2F2;
+      --ok: #059669;
+      --ok-soft: #ECFDF5;
+      --bg: #F4F7F8;
+      --card: #FFFFFF;
+      --text: #1F2937;
+      --muted: #6B7280;
+      --border: #E5E7EB;
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding-bottom: 40px;
+    }
+
+    header {
+      background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+      color: #FFFFFF;
+      padding: 20px 16px 32px;
+      box-shadow: 0 2px 10px rgba(15, 76, 92, 0.18);
+    }
+
+    .container { max-width: 1140px; margin: 0 auto; }
+
+    .header-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .badge {
+      display: inline-block;
+      background: rgba(217, 119, 6, 0.25);
+      border: 1px solid rgba(251, 191, 36, 0.5);
+      color: #FDE68A;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+
+    h1 { font-size: 22px; font-weight: 700; letter-spacing: 0.3px; }
+    .subtitle { font-size: 13px; color: #D1E7EC; margin-top: 4px; }
+
+    .status-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 12px;
+      color: #E2F1F4;
+      margin-top: 12px;
+    }
+
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: #34D399; display: inline-block; }
+    .dot.loading { background: #FBBF24; }
+    .dot.error { background: #F87171; }
+
+    .btn-refresh {
+      background: rgba(255, 255, 255, 0.16);
+      color: #FFFFFF;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-refresh:hover { background: rgba(255, 255, 255, 0.26); }
+
+    main { padding: 0 16px; }
+
+    .setup-banner {
+      display: none;
+      background: var(--accent-soft);
+      border: 1px solid #F59E0B;
+      color: #92400E;
+      padding: 12px 16px;
+      border-radius: var(--radius);
+      font-size: 14px;
+      margin-top: 16px;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-top: -22px;
+      margin-bottom: 18px;
+    }
+
+    .kpi-card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+      border: 1px solid var(--border);
+    }
+
+    .kpi-label { font-size: 13px; color: var(--muted); font-weight: 500; }
+    .kpi-value { font-size: 30px; font-weight: 800; color: var(--primary); margin-top: 4px; line-height: 1.1; }
+    .kpi-card.accent .kpi-value { color: var(--accent); }
+    .kpi-card.danger .kpi-value { color: var(--danger); }
+    .kpi-unit { font-size: 13px; color: var(--muted); font-weight: 500; margin-left: 4px; }
+
+    .sat-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .sat-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+    }
+
+    .sat-title { font-size: 14px; font-weight: 700; margin-bottom: 8px; color: var(--text); }
+    .sat-pills { display: flex; flex-wrap: wrap; gap: 6px; font-size: 12px; }
+    .sat-pill { padding: 3px 10px; border-radius: 999px; font-weight: 600; background: #F1F5F9; color: #334155; }
+    .sat-pill.best { background: var(--ok-soft); color: var(--ok); }
+    .sat-pill.good { background: #EFF6FF; color: #1D4ED8; }
+    .sat-pill.fair { background: var(--accent-soft); color: #B45309; }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .search-box { flex: 1 1 260px; }
+    .search-box input {
+      width: 100%;
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      font-size: 14px;
+      color: var(--text);
+      outline: none;
+    }
+    .search-box input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(15, 76, 92, 0.12);
+    }
+
+    .filter-pills { display: flex; gap: 6px; flex-wrap: wrap; }
+    .pill {
+      padding: 8px 13px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .pill.active { background: var(--primary); border-color: var(--primary); color: #FFFFFF; }
+
+    .table-wrap {
+      background: var(--card);
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+      overflow-x: auto;
+    }
+
+    table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+    thead th {
+      background: #F9FAFB;
+      color: var(--muted);
+      font-weight: 600;
+      text-align: left;
+      padding: 11px 12px;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    tbody td {
+      padding: 11px 12px;
+      border-bottom: 1px solid #F1F5F9;
+      vertical-align: top;
+    }
+    tbody tr:last-child td { border-bottom: none; }
+    tbody tr:hover { background: #F8FAFC; }
+
+    .code-tag {
+      display: inline-block;
+      background: #EEF6F8;
+      color: var(--primary);
+      font-weight: 700;
+      font-size: 12px;
+      padding: 2px 8px;
+      border-radius: 6px;
+    }
+    .cancel-tag {
+      display: inline-block;
+      background: var(--danger-soft);
+      color: var(--danger);
+      font-weight: 700;
+      font-size: 12px;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+    .ok-tag {
+      display: inline-block;
+      background: var(--ok-soft);
+      color: var(--ok);
+      font-weight: 600;
+      font-size: 12px;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+    .note-text { font-size: 12.5px; color: #374151; max-width: 240px; }
+    .muted { color: var(--muted); font-size: 12px; }
+
+    .mobile-cards { display: none; flex-direction: column; gap: 10px; }
+    .m-card {
+      background: var(--card);
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      padding: 14px 16px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    }
+    .m-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px; }
+    .m-name { font-size: 16px; font-weight: 700; margin-bottom: 6px; }
+    .m-meta { font-size: 12.5px; color: var(--muted); margin-bottom: 8px; }
+    .m-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
+    .m-box { background: #F8FAFC; border-radius: 8px; padding: 7px 10px; font-size: 12.5px; }
+    .m-box strong { display: block; font-size: 14px; color: var(--primary); }
+    .m-notes { font-size: 12.5px; color: #374151; background: #F9FAFB; border-radius: 8px; padding: 8px 10px; }
+
+    .empty-state { text-align: center; padding: 36px 16px; color: var(--muted); font-size: 14px; }
+
+    @media (max-width: 820px) {
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+      .sat-grid { grid-template-columns: 1fr; }
+      .table-wrap { display: none; }
+      .mobile-cards { display: flex; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container">
+      <div class="header-top">
+        <div>
+          <span class="badge">宮廟接待回饋即時總覽</span>
+          <h1 id="eventTitle">2026 年南屏別院宮廟接待人員｜意見回饋儀表板</h1>
+          <div class="subtitle">同一宮廟編號重複回報時，自動以最新一筆覆蓋呈現</div>
+        </div>
+        <button class="btn-refresh" id="refreshBtn" type="button">立即更新</button>
+      </div>
+      <div class="status-bar">
+        <span class="dot" id="statusDot"></span>
+        <span id="statusText">準備載入資料...</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="setup-banner" id="setupBanner">
+      尚未設定 API 網址：請將 <code>index.html</code> 程式碼中的 <code>API_URL</code> 替換為你部署的 JSON API <code>/exec</code> 網址。
+    </div>
+
+    <section class="kpi-grid" aria-label="重點統計">
+      <div class="kpi-card">
+        <div class="kpi-label">已回饋宮廟數</div>
+        <div class="kpi-value"><span id="kpiTemples">0</span><span class="kpi-unit">間</span></div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">接待人員總數</div>
+        <div class="kpi-value"><span id="kpiStaff">0</span><span class="kpi-unit">人</span></div>
+      </div>
+      <div class="kpi-card accent">
+        <div class="kpi-label">佛館巡禮總人次</div>
+        <div class="kpi-value"><span id="kpiTours">0</span><span class="kpi-unit">人次</span></div>
+      </div>
+      <div class="kpi-card danger">
+        <div class="kpi-label">臨時取消未到</div>
+        <div class="kpi-value"><span id="kpiCancelled">0</span><span class="kpi-unit">間</span></div>
+      </div>
+    </section>
+
+    <section class="sat-grid" aria-label="滿意度統計">
+      <div class="sat-card">
+        <div class="sat-title">接待滿意度</div>
+        <div class="sat-pills" id="satService"></div>
+      </div>
+      <div class="sat-card">
+        <div class="sat-title">餐點滿意度</div>
+        <div class="sat-pills" id="satMeal"></div>
+      </div>
+      <div class="sat-card">
+        <div class="sat-title">交通滿意度</div>
+        <div class="sat-pills" id="satTraffic"></div>
+      </div>
+    </section>
+
+    <section class="toolbar">
+      <div class="search-box">
+        <input id="searchInput" type="search" placeholder="搜尋宮廟編號、名稱、分會或姓名..." />
+      </div>
+      <div class="filter-pills" role="group" aria-label="篩選條件">
+        <button class="pill active" type="button" data-filter="all">全部</button>
+        <button class="pill" type="button" data-filter="tour">有佛館巡禮</button>
+        <button class="pill" type="button" data-filter="cancelled">臨時取消</button>
+        <button class="pill" type="button" data-filter="notes">有建議事項</button>
+      </div>
+    </section>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>宮廟編號／名稱</th>
+            <th>接待組資訊</th>
+            <th>巡禮與抵達</th>
+            <th>滿意度（接待／餐點／交通）</th>
+            <th>狀態</th>
+            <th>情形與建議</th>
+          </tr>
+        </thead>
+        <tbody id="tableBody">
+          <tr><td colspan="6" class="empty-state">載入中...</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="mobile-cards" id="mobileCards">
+      <div class="empty-state">載入中...</div>
+    </div>
+  </main>
+
+  <script>
+    // 只需修改這一行：貼上你部署好的 JSON API (/exec) 網址
+    const API_URL = 'https://script.google.com/macros/s/AKfycby46oZwOQXiwoopmpRp25N8hB4ofCPrgbPRJ6K3xZKs-60EwQZgBXr5_09Ilj1KAX_O/exec';
+    const REFRESH_INTERVAL_MS = 30000;
+
+    let allRows = [];
+    let currentFilter = 'all';
+    let isLoading = false;
+
+    function escapeHtml(value) {
+      return String(value == null ? '' : value)
+        .replace(/&/g, '&' + 'amp;')
+        .replace(/</g, '&' + 'lt;')
+        .replace(/>/g, '&' + 'gt;')
+        .replace(/"/g, '&' + 'quot;')
+        .replace(/'/g, '&' + '#39;');
+    }
+
+    function formatNum(num) {
+      return Number(num || 0).toLocaleString('zh-TW');
+    }
+
+    function setStatus(state, message) {
+      document.getElementById('statusDot').className = 'dot' + (state ? ' ' + state : '');
+      document.getElementById('statusText').textContent = message;
+    }
+
+    function renderSatBox(elId, counts) {
+      const el = document.getElementById(elId);
+      const c = counts || {};
+      el.innerHTML =
+        '<span class="sat-pill best">非常滿意 ' + formatNum(c.verySatisfied) + '</span>' +
+        '<span class="sat-pill good">滿意 ' + formatNum(c.satisfied) + '</span>' +
+        '<span class="sat-pill fair">尚可 ' + formatNum(c.fair) + '</span>';
+    }
+
+    function hasAnyNote(r) {
+      return Boolean((r.otherFeedback || '').trim() || (r.trafficNote || '').trim() || (r.staffNote || '').trim());
+    }
+
+    function isCancelled(r) {
+      return String(r.cancelled || '').indexOf('是') !== -1;
+    }
+
+    function hasTour(r) {
+      return String(r.tourStatus || '').indexOf('有') !== -1 || Number(r.tourCount || 0) > 0;
+    }
+
+    function getFilteredRows() {
+      const kw = document.getElementById('searchInput').value.trim().toLowerCase();
+      return allRows.filter(function (r) {
+        if (currentFilter === 'tour' && !hasTour(r)) return false;
+        if (currentFilter === 'cancelled' && !isCancelled(r)) return false;
+        if (currentFilter === 'notes' && !hasAnyNote(r)) return false;
+        if (!kw) return true;
+        return [r.templeId, r.templeName, r.chapter, r.reporter, r.serviceNote, r.otherFeedback, r.trafficNote, r.staffNote]
+          .some(function (v) { return String(v || '').toLowerCase().indexOf(kw) !== -1; });
+      });
+    }
+
+    function buildNotesHtml(r) {
+      const parts = [];
+      if (r.serviceNote) parts.push('<strong>接待：</strong>' + escapeHtml(r.serviceNote));
+      if (r.otherFeedback) parts.push('<strong>宮廟建議：</strong>' + escapeHtml(r.otherFeedback));
+      if (r.trafficNote) parts.push('<strong>交安建議：</strong>' + escapeHtml(r.trafficNote));
+      if (r.staffNote) parts.push('<strong>其他建議：</strong>' + escapeHtml(r.staffNote));
+      return parts.length ? parts.join('<br>') : '<span class="muted">無補充文字</span>';
+    }
+
+    function render() {
+      const rows = getFilteredRows();
+      const tbody = document.getElementById('tableBody');
+      const mobile = document.getElementById('mobileCards');
+
+      if (!rows.length) {
+        const msg = allRows.length ? '找不到符合條件的回饋紀錄。' : '目前尚無接待人員填報回饋。';
+        tbody.innerHTML = '<tr><td colspan="6" class="empty-state">' + escapeHtml(msg) + '</td></tr>';
+        mobile.innerHTML = '<div class="empty-state">' + escapeHtml(msg) + '</div>';
+        return;
+      }
+
+      tbody.innerHTML = rows.map(function (r) {
+        const statusBadge = isCancelled(r)
+          ? '<span class="cancel-tag">臨時取消</span>'
+          : '<span class="ok-tag">已完成接待</span>';
+        return (
+          '<tr>' +
+            '<td><span class="code-tag">' + escapeHtml(r.templeId) + '</span><br><strong>' + escapeHtml(r.templeName) + '</strong><br><span class="muted">參加次數：' + escapeHtml(r.visits || '-') + '</span></td>' +
+            '<td>' + escapeHtml(r.chapter) + '<br>' + escapeHtml(r.reporter) + '<br><span class="muted">組員 ' + formatNum(r.staffCount) + ' 人</span></td>' +
+            '<td>巡禮：' + escapeHtml(r.tourStatus || '-') + (r.tourCount ? '（' + formatNum(r.tourCount) + ' 人次）' : '') + '<br><span class="muted">抵達：' + escapeHtml(r.arrivalTime || '-') + '</span></td>' +
+            '<td>接待：' + escapeHtml(r.satService || '-') + '<br>餐點：' + escapeHtml(r.satMeal || '-') + '<br>交通：' + escapeHtml(r.satTraffic || '-') + '</td>' +
+            '<td>' + statusBadge + '<br><span class="muted">' + escapeHtml(r.updatedAt || '') + '</span></td>' +
+            '<td class="note-text">' + buildNotesHtml(r) + '</td>' +
+          '</tr>'
+        );
+      }).join('');
+
+      mobile.innerHTML = rows.map(function (r) {
+        const statusBadge = isCancelled(r)
+          ? '<span class="cancel-tag">臨時取消</span>'
+          : '<span class="ok-tag">已完成接待</span>';
+        return (
+          '<article class="m-card">' +
+            '<div class="m-head"><span class="code-tag">' + escapeHtml(r.templeId) + '</span>' + statusBadge + '</div>' +
+            '<div class="m-name">' + escapeHtml(r.templeName) + '</div>' +
+            '<div class="m-meta">' + escapeHtml(r.chapter) + '｜' + escapeHtml(r.reporter) + '（' + formatNum(r.staffCount) + ' 人）｜' + escapeHtml(r.updatedAt || '') + '</div>' +
+            '<div class="m-grid">' +
+              '<div class="m-box">佛館巡禮<strong>' + escapeHtml(r.tourStatus || '-') + (r.tourCount ? ' ' + formatNum(r.tourCount) + ' 人次' : '') + '</strong></div>' +
+              '<div class="m-box">抵達時間<strong>' + escapeHtml(r.arrivalTime || '-') + '</strong></div>' +
+            '</div>' +
+            '<div class="m-meta">滿意度：接待 ' + escapeHtml(r.satService || '-') + ' / 餐點 ' + escapeHtml(r.satMeal || '-') + ' / 交通 ' + escapeHtml(r.satTraffic || '-') + '</div>' +
+            '<div class="m-notes">' + buildNotesHtml(r) + '</div>' +
+          '</article>'
+        );
+      }).join('');
+    }
+
+    async function loadData(isManual) {
+      if (isLoading) return;
+      if (!API_URL || API_URL.indexOf('http') !== 0) {
+        document.getElementById('setupBanner').style.display = 'block';
+        setStatus('error', '尚未設定 API_URL，請先部署 JSON API 並填入網址');
+        render();
+        return;
+      }
+
+      isLoading = true;
+      setStatus('loading', isManual ? '手動同步中...' : '同步最新資料中...');
+
+      try {
+        const res = await fetch(API_URL + '?t=' + Date.now());
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const data = await res.json();
+
+        if (data.title) document.getElementById('eventTitle').textContent = data.title;
+        allRows = Array.isArray(data.rows) ? data.rows : [];
+        const s = data.summary || {};
+        document.getElementById('kpiTemples').textContent = formatNum(s.templeCount);
+        document.getElementById('kpiStaff').textContent = formatNum(s.staffTotal);
+        document.getElementById('kpiTours').textContent = formatNum(s.tourTotal);
+        document.getElementById('kpiCancelled').textContent = formatNum(s.cancelledCount);
+
+        renderSatBox('satService', s.satisfaction && s.satisfaction.service);
+        renderSatBox('satMeal', s.satisfaction && s.satisfaction.meal);
+        renderSatBox('satTraffic', s.satisfaction && s.satisfaction.traffic);
+
+        render();
+        const ts = new Date().toLocaleTimeString('zh-TW', { hour12: false });
+        setStatus('', '最後同步：' + ts + '（每 30 秒自動更新）');
+      } catch (err) {
+        setStatus('error', '同步失敗，請檢查網路或資料來源權限。30 秒後重試。');
+        if (!allRows.length) {
+          const msg = '暫時無法取得回饋資料，請稍後再試。';
+          document.getElementById('tableBody').innerHTML = '<tr><td colspan="6" class="empty-state">' + msg + '</td></tr>';
+          document.getElementById('mobileCards').innerHTML = '<div class="empty-state">' + msg + '</div>';
+        }
+      } finally {
+        isLoading = false;
+      }
+    }
+
+    document.getElementById('refreshBtn').addEventListener('click', function () { loadData(true); });
+    document.getElementById('searchInput').addEventListener('input', render);
+    document.querySelectorAll('.pill[data-filter]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        document.querySelectorAll('.pill[data-filter]').forEach(function (b) { b.classList.remove('active'); });
+        btn.classList.add('active');
+        currentFilter = btn.getAttribute('data-filter');
+        render();
+      });
+    });
+
+    setInterval(function () { if (!document.hidden) loadData(false); }, REFRESH_INTERVAL_MS);
+    document.addEventListener('visibilitychange', function () { if (!document.hidden) loadData(false); });
+    loadData(false);
+  </script>
+</body>
+</html>
